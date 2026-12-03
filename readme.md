@@ -1,4 +1,4 @@
-# Sandbox Runner (v0.6)
+# Sandbox Runner (v0.7)
 
 Skrip *wrapper* berbasis Bash untuk menjalankan program yang tidak dipercaya dengan batas sumber daya, agar program yang bermasalah tidak membuat sistem *hang*.
 
@@ -29,21 +29,23 @@ Menjalankan skrip dari sumber yang tidak jelas menggunakan akun utama berisiko t
 **Sudah berjalan**
 
 - [x] **Batas waktu eksekusi (`timeout`)**: batas dalam detik ditanyakan ke pengguna; program yang melewati batas dihentikan, dan dipaksa berhenti (SIGKILL) 1 detik kemudian jika tidak merespons.
-- [x] **Validasi batas waktu**: input harus bilangan bulat lebih dari 0.
 - [x] **Batas memori virtual (`ulimit -v`)**: batas dalam MB ditanyakan ke pengguna, minimal 16 MB.
-- [x] **Batas jumlah proses (`ulimit -u`)**: sandbox mendapat jatah 30 proses di atas jumlah yang sudah berjalan.
+- [x] **Batas jumlah proses (`ulimit -u`)**: jatah proses ditanyakan ke pengguna (bawaan 30), ditambahkan ke jumlah thread yang sudah berjalan.
+- [x] **Log setiap eksekusi**: dicatat ke `sandbox.log`.
 
-**Direncanakan** (lihat jadwal di `docs/PROPOSAL.md`)
+**Direncanakan**
 
-- [ ] Log setiap eksekusi
+- [ ] Tolak dijalankan sebagai root
+- [ ] Batas waktu CPU (`ulimit -t`)
+- [ ] Batas ukuran berkas (`ulimit -f`)
 - [ ] Eksekusi sebagai `sandboxuser` di folder kerja sementara
-- [ ] Pembersihan folder kerja otomatis
+- [ ] Pembersihan folder kerja dan proses sisa
 
 ---
 
 ## Kebutuhan Sistem
 
-* **Sistem Operasi:** Linux di dalam Mesin Virtual (VM).
+- **Sistem Operasi:** Linux di dalam Mesin Virtual (VM).
 - **Shell:** Bash (`/bin/bash`).
 - **Opsional:** Python 3, untuk skenario uji memori.
 
@@ -69,11 +71,18 @@ Menjalankan skrip dari sumber yang tidak jelas menggunakan akun utama berisiko t
 
    ```text
    Batas waktu (detik): 2
-   Batas memori (MB): 64
-   DIHENTIKAN: lewat batas waktu
+   Batas memori (MB): 100
+   Jatah proses (Enter = 30):
+   DIHENTIKAN: lewat batas waktu (SIGTERM)
    ```
 
-3. **Jalankan skrip uji:**
+3. **Lihat riwayat eksekusi:**
+
+   ```bash
+   cat sandbox.log
+   ```
+
+4. **Jalankan skrip uji:**
 
    ```bash
    ./src/sandbox.sh bash tests/test_normal.sh
@@ -91,6 +100,7 @@ Menjalankan skrip dari sumber yang tidak jelas menggunakan akun utama berisiko t
 ├── tests/               skrip uji
 ├── docs/PROPOSAL.md     proposal proyek
 ├── Changelog.md         riwayat versi
+├── .gitignore           mengecualikan berkas log
 └── readme.md
 ```
 

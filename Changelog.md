@@ -32,3 +32,9 @@
 - Menambahkan batas jumlah proses menggunakan `ulimit -u`
 - Batas dihitung dari jumlah thread milik user yang sedang berjalan ditambah 30 jatah untuk sandbox
 - Batas memori sekarang minimal 16 MB, karena di bawah itu program dasar seperti `bash` dan `timeout` tidak bisa berjalan
+
+## v0.7 (2026-12-03)
+
+- Mencatat setiap eksekusi ke `sandbox.log` (waktu, program, batas, hasil, kode keluar)
+- Jatah proses ditanyakan ke pengguna, dengan nilai bawaan 30 jika langsung Enter
+- Menambahkan `.gitignore` agar berkas log tidak ikut ter-commit
