@@ -55,14 +55,14 @@ fi
 
 # ===== 3b. Persiapan Direktori Sementara & Cleanup =====
 WORK_DIR=$(mktemp -d /tmp/sandbox.XXXXXX) || { echo "Gagal membuat direktori sementara"; exit 1; }
+PID_FILE=$(mktemp) || { echo "Gagal membuat berkas sementara"; exit 1; }
 
 cleanup() {
-    # Hentikan sisa proses anak yang mungkin masih menggantung di subshell
-    pkill -9 -P $$ 2>/dev/null
-    # Hapus direktori kerja sementara beserta seluruh file buatan target
-    if [ -n "$WORK_DIR" ] && [ -d "$WORK_DIR" ]; then
-        rm -rf "$WORK_DIR"
+    # Matikan seluruh grup proses target, termasuk anak yang sudah yatim.
+    if [ -n "$PGID" ]; then
+        kill -9 -- "-$PGID" 2>/dev/null
     fi
+    rm -rf "$WORK_DIR" "$PID_FILE"
 }
 trap cleanup EXIT INT TERM
 
@@ -80,6 +80,8 @@ done
 # Batas dipasang di dalam subshell agar tidak mengenai skrip utama.
 jalankan_target() {
     cd "$WORK_DIR" || exit 1
+    # PID ini dipakai timeout, yang menjadi pemimpin grup proses target.
+    echo "$BASHPID" > "$PID_FILE"
 
     # Soft = SIGXCPU di batas, hard +1 detik = SIGKILL kalau SIGXCPU diabaikan.
     ulimit -S -t "$BATAS_CPU" && ulimit -H -t $((BATAS_CPU + 1)) || { echo "Gagal menerapkan batas waktu CPU" >&2; exit 1; }
@@ -95,6 +97,15 @@ jalankan_target() {
 ( jalankan_target )
 KODE=$?
 
+# Hitung proses target yang masih hidup setelah program utama selesai.
+PGID=$(cat "$PID_FILE" 2>/dev/null)
+SISA=0
+if [ -n "$PGID" ]; then
+    PIDS=$(pgrep -d, -g "$PGID")
+    # Proses zombie (Z) sudah mati, jadi tidak dihitung.
+    [ -n "$PIDS" ] && SISA=$(ps -o stat= -p "$PIDS" | grep -vc '^Z')
+fi
+
 # ===== 5. Tampilkan hasil =====
 case $KODE in
     0)       HASIL="selesai";    PESAN="Selesai normal (kode 0)" ;;
@@ -106,6 +117,9 @@ case $KODE in
     *)       HASIL="error";      PESAN="Selesai dengan kode $KODE" ;;
 esac
 echo "$PESAN"
+if [ "$SISA" -gt 0 ]; then
+    echo "PERINGATAN: $SISA proses sisa milik target masih berjalan, dihentikan paksa"
+fi
 
 # ===== 6. Catat ke log =====
-echo "$(date '+%F %T') | program=$* | waktu=${BATAS}s | cpu=${BATAS_CPU}s | memori=${MEMORI}MB | file=${UKURAN_FILE}MB | jatah=$JATAH | hasil=$HASIL | kode=$KODE" >> "$LOG_FILE"
+echo "$(date '+%F %T') | program=$* | waktu=${BATAS}s | cpu=${BATAS_CPU}s | memori=${MEMORI}MB | file=${UKURAN_FILE}MB | jatah=$JATAH | hasil=$HASIL | kode=$KODE | sisa=$SISA" >> "$LOG_FILE"
