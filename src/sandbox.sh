@@ -123,3 +123,4 @@ fi
 
 # ===== 6. Catat ke log =====
 echo "$(date '+%F %T') | program=$* | waktu=${BATAS}s | cpu=${BATAS_CPU}s | memori=${MEMORI}MB | file=${UKURAN_FILE}MB | jatah=$JATAH | hasil=$HASIL | kode=$KODE | sisa=$SISA" >> "$LOG_FILE"
+exit "$KODE"
