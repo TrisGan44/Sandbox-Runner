@@ -52,3 +52,13 @@
 - Menangani sinyal `SIGXFSZ` (kode keluar 153) saat program melebihi batas ukuran berkas serta mencatat parameter batas file ke `sandbox.log`
 - Mengisolasi eksekusi program ke direktori kerja sementara (`/tmp/sandbox.XXXXXX`) dengan resolusi path absolut (`realpath`) pada argumen berkas
 - Menambahkan mekanisme pembersihan otomatis (*cleanup*) menggunakan `trap` (`EXIT INT TERM`) untuk menghapus direktori sementara dan menghentikan sisa proses anak setelah eksekusi selesai
+
+## v0.9.1 (2026-12-10)
+
+- Memperbaiki batas waktu CPU: batas lunak dan keras dipisah agar `SIGXCPU` (kode 152) terdeteksi
+- Pembersihan kini menghentikan seluruh grup proses target, termasuk proses yatim dan sisa *fork bomb*
+- Menampilkan dan mencatat jumlah proses sisa (`sisa=`) di `sandbox.log`
+- Kode keluar `sandbox.sh` kini mengikuti kode keluar program target
+- Melengkapi `tests/test_memory.py` dengan penanganan `MemoryError`
+- Memulihkan bagian README yang terpotong dan memperbaiki perintah `git clone`
+- Menambahkan `.gitignore`
