@@ -29,7 +29,7 @@ Menjalankan skrip dari sumber yang belum terverifikasi secara langsung menggunak
 - [x] **Pencatatan Riwayat (*Logging*)** — Setiap aktivitas dan hasil eksekusi dicatat secara otomatis ke dalam berkas `sandbox.log`.
 
 ### Rencana Pengembangan Selanjutnya
-- [ ] **Proteksi Eksekusi Root** — Menolak menjalankan skrip apabila dipanggil sebagai user `root`.
+- [x] **Proteksi Eksekusi Root** — Menolak menjalankan skrip apabila dipanggil sebagai user `root`.
 - [ ] **Batas Waktu CPU (`ulimit -t`)** — Pembatasan waktu pemrosesan CPU murni dalam satuan detik.
 - [ ] **Batas Ukuran Berkas (`ulimit -f`)** — Mencegah program membuat atau menulis berkas berukuran masif yang memenuhi disk.
 - [ ] **Isolasi Pengguna & Direktori (`sandboxuser`)** — Menjalankan target di dalam direktori kerja sementara menggunakan akun khusus berhak akses rendah.
