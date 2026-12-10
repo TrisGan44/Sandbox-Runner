@@ -77,10 +77,12 @@ for arg in "$@"; do
 done
 
 # ===== 4. Jalankan program di dalam subshell terisolasi =====
-(
+# Batas dipasang di dalam subshell agar tidak mengenai skrip utama.
+jalankan_target() {
     cd "$WORK_DIR" || exit 1
 
-    ulimit -t "$BATAS_CPU" || { echo "Gagal menerapkan batas waktu CPU" >&2; exit 1; }
+    # Soft = SIGXCPU di batas, hard +1 detik = SIGKILL kalau SIGXCPU diabaikan.
+    ulimit -S -t "$BATAS_CPU" && ulimit -H -t $((BATAS_CPU + 1)) || { echo "Gagal menerapkan batas waktu CPU" >&2; exit 1; }
     ulimit -v $((MEMORI * 1024)) || { echo "Gagal menerapkan batas memori" >&2; exit 1; }
     ulimit -f $((UKURAN_FILE * 1024)) || { echo "Gagal menerapkan batas ukuran file" >&2; exit 1; }
 
@@ -89,7 +91,8 @@ done
 
     # Setelah batas waktu: SIGTERM, lalu SIGKILL 1 detik kemudian jika masih berjalan.
     exec timeout -k 1s "$BATAS" "${ARGS[@]}"
-)
+}
+( jalankan_target )
 KODE=$?
 
 # ===== 5. Tampilkan hasil =====
@@ -98,7 +101,7 @@ case $KODE in
     124)     HASIL="timeout";    PESAN="DIHENTIKAN: lewat batas waktu (SIGTERM)" ;;
     152)     HASIL="cpu_limit";  PESAN="DIHENTIKAN: lewat batas waktu CPU (SIGXCPU)" ;;
     153)     HASIL="file_limit"; PESAN="DIHENTIKAN: lewat batas ukuran berkas (SIGXFSZ)" ;;
-    137)     HASIL="dibunuh";    PESAN="DIHENTIKAN PAKSA: tidak berhenti setelah SIGTERM (SIGKILL)" ;;
+    137)     HASIL="dibunuh";    PESAN="DIHENTIKAN PAKSA: tidak merespons sinyal (SIGKILL)" ;;
     126|127) HASIL="gagal";      PESAN="ERROR: program tidak ditemukan atau tidak bisa dijalankan (kode $KODE)" ;;
     *)       HASIL="error";      PESAN="Selesai dengan kode $KODE" ;;
 esac
