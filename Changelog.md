@@ -45,3 +45,10 @@
 - Menambahkan input batas waktu CPU dalam satuan detik dan menerapkannya menggunakan `ulimit -t`
 - Menangani sinyal `SIGXCPU` (kode keluar 152) saat program melewati batas waktu CPU serta mencatat parameter batas CPU ke `sandbox.log`
 - Memperbarui tampilan dokumentasi dan daftar status fitur pada `readme.md`
+
+## v0.9 (2026-12-10)
+
+- Menambahkan input batas ukuran berkas dalam MB (nilai bawaan 10 MB) dan menerapkannya menggunakan `ulimit -f` di dalam subshell terisolasi
+- Menangani sinyal `SIGXFSZ` (kode keluar 153) saat program melebihi batas ukuran berkas serta mencatat parameter batas file ke `sandbox.log`
+- Mengisolasi eksekusi program ke direktori kerja sementara (`/tmp/sandbox.XXXXXX`) dengan resolusi path absolut (`realpath`) pada argumen berkas
+- Menambahkan mekanisme pembersihan otomatis (*cleanup*) menggunakan `trap` (`EXIT INT TERM`) untuk menghapus direktori sementara dan menghentikan sisa proses anak setelah eksekusi selesai
