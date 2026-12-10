@@ -31,10 +31,17 @@
 
 - Menambahkan batas jumlah proses menggunakan `ulimit -u`
 - Batas dihitung dari jumlah thread milik user yang sedang berjalan ditambah 30 jatah untuk sandbox
-- Batas memori sekarang minimal 16 MB, karena di bawah itu program dasar seperti `bash` dan `timeout` tidak bisa berjalan
+- Batas memori sekarang minimal 16 MB, karena di bawah itu program dasar seperti `bash` dan timeout sendiri tidak bisa berjalan
 
 ## v0.7 (2026-12-03)
 
 - Mencatat setiap eksekusi ke `sandbox.log` (waktu, program, batas, hasil, kode keluar)
 - Jatah proses ditanyakan ke pengguna, dengan nilai bawaan 30 jika langsung Enter
 - Menambahkan `.gitignore` agar berkas log tidak ikut ter-commit
+
+## v0.8 (2026-12-10)
+
+- Menolak eksekusi skrip apabila dijalankan sebagai user `root` atau menggunakan `sudo`
+- Menambahkan input batas waktu CPU dalam satuan detik dan menerapkannya menggunakan `ulimit -t`
+- Menangani sinyal `SIGXCPU` (kode keluar 152) saat program melewati batas waktu CPU serta mencatat parameter batas CPU ke `sandbox.log`
+- Memperbarui tampilan dokumentasi dan daftar status fitur pada `readme.md`

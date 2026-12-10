@@ -1,4 +1,4 @@
-#!/bin/bash 
+#!/bin/bash
 
 # Proteksi Eksekusi Root: tolak jika dijalankan sebagai root atau via sudo
 if [ "${EUID:-$(id -u)}" -eq 0 ]; then
@@ -18,6 +18,14 @@ if ! [[ "$BATAS" =~ ^[1-9][0-9]*$ ]]; then
     echo "Batas waktu harus angka bulat lebih dari 0"
     exit 1
 fi
+
+# ===== 1b. Batas waktu CPU =====
+read -p "Batas waktu CPU (detik): " BATAS_CPU
+if ! [[ "$BATAS_CPU" =~ ^[1-9][0-9]*$ ]]; then
+    echo "Batas waktu CPU harus angka bulat lebih dari 0"
+    exit 1
+fi
+ulimit -t "$BATAS_CPU" || { echo "Gagal menerapkan batas waktu CPU"; exit 1; }
 
 # ===== 2. Batas memori =====
 read -p "Batas memori (MB): " MEMORI
@@ -46,13 +54,14 @@ KODE=$?
 
 # ===== 5. Tampilkan hasil =====
 case $KODE in
-    0)       HASIL="selesai"; PESAN="Selesai normal (kode 0)" ;;
-    124)     HASIL="timeout"; PESAN="DIHENTIKAN: lewat batas waktu (SIGTERM)" ;;
-    137)     HASIL="dibunuh"; PESAN="DIHENTIKAN PAKSA: tidak berhenti setelah SIGTERM (SIGKILL)" ;;
-    126|127) HASIL="gagal";   PESAN="ERROR: program tidak ditemukan atau tidak bisa dijalankan (kode $KODE)" ;;
-    *)       HASIL="error";   PESAN="Selesai dengan kode $KODE" ;;
+    0)       HASIL="selesai";   PESAN="Selesai normal (kode 0)" ;;
+    124)     HASIL="timeout";   PESAN="DIHENTIKAN: lewat batas waktu (SIGTERM)" ;;
+    152)     HASIL="cpu_limit"; PESAN="DIHENTIKAN: lewat batas waktu CPU (SIGXCPU)" ;;
+    137)     HASIL="dibunuh";   PESAN="DIHENTIKAN PAKSA: tidak berhenti setelah SIGTERM (SIGKILL)" ;;
+    126|127) HASIL="gagal";     PESAN="ERROR: program tidak ditemukan atau tidak bisa dijalankan (kode $KODE)" ;;
+    *)       HASIL="error";     PESAN="Selesai dengan kode $KODE" ;;
 esac
 echo "$PESAN"
 
 # ===== 6. Catat ke log =====
-echo "$(date '+%F %T') | program=$* | waktu=${BATAS}s | memori=${MEMORI}MB | jatah=$JATAH | hasil=$HASIL | kode=$KODE" >> sandbox.log
+echo "$(date '+%F %T') | program=$* | waktu=${BATAS}s | cpu=${BATAS_CPU}s | memori=${MEMORI}MB | jatah=$JATAH | hasil=$HASIL | kode=$KODE" >> sandbox.log

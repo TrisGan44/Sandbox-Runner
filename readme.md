@@ -28,9 +28,9 @@ Menjalankan skrip dari sumber yang belum terverifikasi secara langsung menggunak
 - [x] **Batas Jumlah Proses (`ulimit -u`)** — Jatah proses ditentukan oleh pengguna (nilai bawaan: **30**), dikalkulasikan dengan menambahkan kuota tersebut ke jumlah *thread* yang sedang aktif.
 - [x] **Pencatatan Riwayat (*Logging*)** — Setiap aktivitas dan hasil eksekusi dicatat secara otomatis ke dalam berkas `sandbox.log`.
 - [x] **Proteksi Eksekusi Root** — Menolak menjalankan skrip apabila dipanggil sebagai user `root`.
+- [x] **Batas Waktu CPU (`ulimit -t`)** — Pembatasan waktu pemrosesan CPU murni dalam satuan detik.
 
 ### Rencana Pengembangan Selanjutnya
-- [ ] **Batas Waktu CPU (`ulimit -t`)** — Pembatasan waktu pemrosesan CPU murni dalam satuan detik.
 - [ ] **Batas Ukuran Berkas (`ulimit -f`)** — Mencegah program membuat atau menulis berkas berukuran masif yang memenuhi disk.
 - [ ] **Isolasi Pengguna & Direktori (`sandboxuser`)** — Menjalankan target di dalam direktori kerja sementara menggunakan akun khusus berhak akses rendah.
 - [ ] **Pembersihan Otomatis (*Cleanup*)** — Menghapus direktori kerja sementara dan membersihkan proses sisa setelah eksekusi selesai.
@@ -78,6 +78,7 @@ chmod 700 src/sandbox.sh
 **Contoh interaksi pada terminal:**
 ```text
 Batas waktu (detik): 2
+Batas waktu CPU (detik): 5
 Batas memori (MB): 100
 Jatah proses (Enter = 30):
 DIHENTIKAN: lewat batas waktu (SIGTERM)
