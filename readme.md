@@ -27,9 +27,9 @@ Menjalankan skrip dari sumber yang belum terverifikasi secara langsung menggunak
 - [x] **Batas Memori Virtual (`ulimit -v`)** — Alokasi memori maksimal (dalam MB) ditentukan oleh pengguna dengan batas minimum **16 MB**.
 - [x] **Batas Jumlah Proses (`ulimit -u`)** — Jatah proses ditentukan oleh pengguna (nilai bawaan: **30**), dikalkulasikan dengan menambahkan kuota tersebut ke jumlah *thread* yang sedang aktif.
 - [x] **Pencatatan Riwayat (*Logging*)** — Setiap aktivitas dan hasil eksekusi dicatat secara otomatis ke dalam berkas `sandbox.log`.
+- [x] **Proteksi Eksekusi Root** — Menolak menjalankan skrip apabila dipanggil sebagai user `root`.
 
 ### Rencana Pengembangan Selanjutnya
-- [x] **Proteksi Eksekusi Root** — Menolak menjalankan skrip apabila dipanggil sebagai user `root`.
 - [ ] **Batas Waktu CPU (`ulimit -t`)** — Pembatasan waktu pemrosesan CPU murni dalam satuan detik.
 - [ ] **Batas Ukuran Berkas (`ulimit -f`)** — Mencegah program membuat atau menulis berkas berukuran masif yang memenuhi disk.
 - [ ] **Isolasi Pengguna & Direktori (`sandboxuser`)** — Menjalankan target di dalam direktori kerja sementara menggunakan akun khusus berhak akses rendah.
