@@ -1,4 +1,10 @@
-#!/bin/bash
+#!/bin/bash 
+
+# Proteksi Eksekusi Root: tolak jika dijalankan sebagai root atau via sudo
+if [ "${EUID:-$(id -u)}" -eq 0 ]; then
+    echo "ERROR: Sandbox Runner tidak boleh dijalankan sebagai root atau menggunakan sudo!" >&2
+    exit 1
+fi
 
 # ===== 0. Cek program =====
 if [[ $# -lt 1 ]]; then
